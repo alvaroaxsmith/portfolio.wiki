@@ -1,0 +1,44 @@
+# Gates de qualidade
+
+O mesmo gate roda em dois lugares: localmente, no hook `pre-push` (`npm run verify`), e no CI, no workflow `Quality gate`.
+
+```mermaid
+flowchart LR
+    L[lint] --> U[unit]
+    U --> B[build]
+    B --> E[e2e]
+    E --> A[a11y]
+    E --> K[teclado]
+    E --> V[regressão visual]
+    classDef planned stroke-dasharray: 5 5
+    class A,K,V planned
+```
+
+Linhas tracejadas: gates da Fase 7 (issue #69), ainda em implementação.
+
+| Gate | Ferramenta | O que prova | Falha quando |
+|---|---|---|---|
+| `lint` | angular-eslint (TS e templates, inclusive regras de acessibilidade estáticas) | Código e templates seguem as regras do projeto | Qualquer erro ou aviso |
+| `unit` | Karma/Jasmine, ordem aleatória | Comportamento de componentes e services | Qualquer teste falhando, ou cobertura abaixo do piso (statements 96%, branches 82%, functions 95%, lines 97%) |
+| `build` | `ng build` de produção | O app compila e cabe nos budgets | Bundle inicial acima de 1 MB, ou estilo de componente acima de 8 KB |
+| `e2e` | Playwright contra o build, com as APIs externas simuladas | Os fluxos principais funcionam no navegador | Qualquer cenário falhando |
+| `a11y` *(Fase 7)* | axe-core em todas as páginas e estados abertos, desktop e mobile | Sem violação WCAG 2.x A/AA séria ou crítica | Violação nova fora do ratchet |
+| `teclado` *(Fase 7)* | Playwright | Skip link, ordem de foco sem elementos invisíveis, foco após trocar de página | Qualquer caso falhando |
+| `regressão visual` *(Fase 7)* | `toHaveScreenshot` | O visual não mudou | Qualquer pixel diferente da referência |
+
+## Ratchet
+
+Quando uma regra nova entra e o código ainda não cumpre, as violações existentes ficam numa lista, cada uma com a issue que a corrige. Uma violação **nova** falha na hora; cada correção remove sua entrada da lista. Assim a regra protege o código desde o primeiro dia, sem exigir que tudo seja corrigido de uma vez.
+
+```mermaid
+flowchart LR
+    N[Regra nova] --> K[Violações atuais na lista,<br/>cada uma com sua issue]
+    K --> G{Gate}
+    G -- violação fora da lista --> X[Falha]
+    G -- só as da lista --> OK[Passa]
+    FIX[PR que corrige] --> R[Remove a entrada] --> K
+```
+
+## Regressão visual
+
+A referência é gerada a partir da `main`. Tolerância zero: só um PR com **exceção visual aprovada** pelo dono do repositório pode atualizar a referência, e ele mostra o antes e depois.
