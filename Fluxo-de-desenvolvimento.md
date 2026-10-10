@@ -29,10 +29,11 @@ sequenceDiagram
 1. **Issue.** Cada fase de trabalho é uma issue, com contexto, checklist de tarefas e critérios de aceite. Uma issue corresponde a um PR.
 2. **Implementação.** O agente trabalha numa branch própria, com TDD: escreve o teste que reproduz o problema, vê o teste falhar, corrige, vê passar. Antes de qualquer `push`, o hook `.githooks/pre-push` roda `npm run verify` (o mesmo gate do CI).
 3. **Pull request.** O PR cita `Closes #N` e traz as evidências: testes novos, antes e depois de métricas, screenshots quando houver mudança visual aprovada.
-4. **CI.** O workflow `Quality gate` roda os gates. Os jobs `lint`, `unit`, `build` e `e2e` são checks obrigatórios da `main`: sem eles verdes, o merge fica bloqueado.
+4. **CI.** O workflow `Quality gate` roda os gates. Os jobs `lint`, `unit`, `build`, `e2e` e `visual` são checks obrigatórios da `main`: sem eles verdes, o merge fica bloqueado.
 5. **Preview.** A Vercel publica cada PR numa URL própria. O dono do repositório confere o funcional ali.
-6. **Merge.** Feito por uma pessoa, nunca automaticamente. A `main` exige PR e não aceita force push, nem de administradores.
+6. **Merge.** Squash, feito por uma pessoa, nunca automaticamente. A `main` exige PR e não aceita force push, nem de administradores.
 7. **Deploy.** A Vercel publica a `main` a cada merge.
+8. **Release.** O release-please acumula as mudanças num PR de release; ao mergeá-lo, a versão vira tag e release (ver [Releases](Releases)).
 
 ## Duas formas de acionar o agente
 
@@ -52,17 +53,16 @@ flowchart TB
 
 As duas formas passam pelos mesmos gates e pela mesma aprovação. A segunda depende do workflow `@claude` (issue da Fase 7c).
 
-## PRs empilhados
+## Merge e versão
 
-Quando uma fase depende da anterior, o PR dela aponta para a branch da anterior. Para mergear:
+Todo PR entra por **squash merge**, a única opção ligada no repositório: o PR vira um commit na `main` cujo texto é o título do PR. Por isso o título segue o padrão de commits, e o prefixo decide a versão (ver [Releases](Releases)).
 
 ```mermaid
 flowchart LR
-    A["PR 1 → main"] -- merge commit --> B[Branch do PR 1 apagada pelo GitHub]
-    B --> C["PR 2 reapontado para main"]
-    C --> D[Fechar e reabrir o PR 2 para disparar o CI]
-    D --> E[CI verde → merge]
+    PR["PR: fix(a11y): foco no conteúdo"] -- squash --> C["Commit na main:<br/>fix(a11y): foco no conteúdo (#101)"]
+    C --> RP[release-please lê o prefixo]
+    RP --> V[Próxima versão: patch]
 ```
 
-- Sempre **merge commit** (squash faria o PR seguinte repetir os commits do anterior e gerar conflito).
-- O branch é apagado **pelo GitHub** no merge (opção "apagar branch no merge" ligada). Apagar por fora fecha o PR seguinte em vez de reapontá-lo.
+- Um PR por vez, sempre a partir da `main`. O branch é apagado pelo GitHub no merge.
+- Os commits intermediários continuam visíveis no PR; na `main` fica um commit por mudança, e o changelog ganha uma entrada por PR.

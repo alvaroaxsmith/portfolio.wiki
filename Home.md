@@ -24,7 +24,8 @@ flowchart LR
 | [Skills](Skills) | As skills que o agente usa e o papel de cada uma |
 | [Gates de qualidade](Gates-de-qualidade) | O que cada verificação do CI prova |
 | [Como abrir uma tarefa](Como-abrir-uma-tarefa) | Modelo de issue e como acionar o agente |
-| [Regras do projeto](Regras-do-projeto) | O que nunca muda: zero colateral visual, humano no merge, PRs empilhados |
+| [Regras do projeto](Regras-do-projeto) | O que nunca muda: zero colateral visual, humano no merge, squash merge |
+| [Releases](Releases) | Como as mudanças viram versão, tag e notas de release |
 | [Dívidas técnicas](Dividas-tecnicas) | O que ficou registrado para rodadas futuras |
 
 ## Stack em uma linha

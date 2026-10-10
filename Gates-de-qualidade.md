@@ -9,12 +9,10 @@ flowchart LR
     B --> E[e2e]
     E --> A[a11y]
     E --> K[teclado]
-    E --> V[regressão visual]
-    classDef planned stroke-dasharray: 5 5
-    class A,K,V planned
+    B --> V[regressão visual]
 ```
 
-Linhas tracejadas: gates da Fase 7 (issue #69), ainda em implementação.
+`a11y` e `teclado` rodam dentro do job `e2e`; a regressão visual é o job `visual`, na imagem Linux do Playwright.
 
 | Gate | Ferramenta | O que prova | Falha quando |
 |---|---|---|---|
@@ -22,9 +20,9 @@ Linhas tracejadas: gates da Fase 7 (issue #69), ainda em implementação.
 | `unit` | Karma/Jasmine, ordem aleatória | Comportamento de componentes e services | Qualquer teste falhando, ou cobertura abaixo do piso (statements 96%, branches 82%, functions 95%, lines 97%) |
 | `build` | `ng build` de produção | O app compila e cabe nos budgets | Bundle inicial acima de 1 MB, ou estilo de componente acima de 8 KB |
 | `e2e` | Playwright contra o build, com as APIs externas simuladas | Os fluxos principais funcionam no navegador | Qualquer cenário falhando |
-| `a11y` *(Fase 7)* | axe-core em todas as páginas e estados abertos, desktop e mobile | Sem violação WCAG 2.x A/AA séria ou crítica | Violação nova fora do ratchet |
-| `teclado` *(Fase 7)* | Playwright | Skip link, ordem de foco sem elementos invisíveis, foco após trocar de página | Qualquer caso falhando |
-| `regressão visual` *(Fase 7)* | `toHaveScreenshot` | O visual não mudou | Qualquer pixel diferente da referência |
+| `a11y` | axe-core em todas as páginas e estados abertos, desktop e mobile | Sem violação WCAG 2.x A/AA séria ou crítica | Violação nova fora do ratchet, ou entrada do ratchet que já foi corrigida |
+| `teclado` | Playwright | Skip link, ordem de foco sem elementos invisíveis, foco após trocar de página | Qualquer caso falhando (casos ainda abertos são `test.fixme` com a issue que os corrige) |
+| `regressão visual` | `toHaveScreenshot` em 6 páginas, desktop e mobile, e nos estados abertos (jornada, certificado, menu, consentimento) | O visual não mudou | Qualquer pixel diferente da referência |
 
 ## Ratchet
 
@@ -41,4 +39,4 @@ flowchart LR
 
 ## Regressão visual
 
-A referência é gerada a partir da `main`. Tolerância zero: só um PR com **exceção visual aprovada** pelo dono do repositório pode atualizar a referência, e ele mostra o antes e depois.
+A referência é gerada a partir da `main`, só na imagem Docker do Playwright (`npm run test:visual:update`), para que os pixels sejam os mesmos do CI. Tolerância zero: só um PR com **exceção visual aprovada** pelo dono do repositório pode atualizar a referência, e ele mostra o antes e depois.

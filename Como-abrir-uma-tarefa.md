@@ -39,4 +39,5 @@ flowchart LR
 1. Conferir que os checks obrigatórios estão verdes.
 2. Abrir o link do preview da Vercel e testar o que a issue descreve.
 3. Se houver exceção visual, conferir o antes e depois no PR.
-4. Aprovar e fazer o merge (merge commit).
+4. Conferir que o título do PR segue o padrão de commits (`feat:`, `fix:`…): ele vira o commit na `main` e decide a versão.
+5. Aprovar e fazer o merge (squash).

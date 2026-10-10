@@ -7,7 +7,7 @@
 | **Humano no merge para a `main`.** O agente nunca faz merge; não há auto-merge. | O merge é a única etapa que publica sem volta automática. |
 | **Uma issue = um PR**, com `Closes #N`. | Rastreabilidade e revisão de tamanho humano. |
 | **TDD.** Todo bug ganha um teste que falha antes da correção. | Prova que o teste pega o problema e impede que ele volte. |
-| **PRs empilhados com merge commit**, branch apagado pelo GitHub. | Ver [Fluxo de desenvolvimento](Fluxo-de-desenvolvimento#prs-empilhados). |
+| **Squash merge com título de PR no padrão de commits**, branch apagado pelo GitHub. | Um commit e uma entrada de changelog por PR; o prefixo decide a versão. Ver [Releases](Releases). |
 | **Specs ficam locais.** Os documentos de revisão não vão para o Git; as issues carregam o contexto. | Decisão do dono do repositório. |
 | **Mudança visual aprovada atualiza a referência no mesmo PR**, com antes e depois. | Mantém a referência visual sempre igual à produção. |
 
