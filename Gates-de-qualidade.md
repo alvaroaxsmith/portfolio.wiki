@@ -1,6 +1,8 @@
 # Gates de qualidade
 
-O mesmo gate roda em dois lugares: localmente, no hook `pre-push` (`npm run verify`), e no CI, no workflow `Quality gate`.
+O gate completo roda no CI, no workflow `Quality gate`, e seus jobs são os checks obrigatórios da `main`. Localmente, o hook `pre-push` roda só as checagens rápidas (`npm run verify:fast`: lint, unit e build, em segundos); `npm run verify` roda tudo, inclusive E2E e visual, quando a mudança afeta o que o navegador mostra.
+
+O gate pula o que não tem o que verificar: um PR que só muda Markdown ou o `LICENSE`, ou um draft, tem os jobs pulados (pulado conta como aprovado). O `node_modules` fica em cache pelo hash do `package-lock.json`, e E2E e visual rodam na imagem do Playwright, com o Chromium já instalado.
 
 ```mermaid
 flowchart LR

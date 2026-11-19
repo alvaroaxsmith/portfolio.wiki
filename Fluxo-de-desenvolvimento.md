@@ -13,7 +13,7 @@ sequenceDiagram
     Dono->>GH: Abre ou aprova a issue
     Dono->>Ag: Aciona (sessão local ou @claude na issue)
     Ag->>Ag: Lê a issue, cria a branch, TDD (teste falha → código → passa)
-    Ag->>Ag: npm run verify (hook pre-push)
+    Ag->>Ag: lint, unit e build (hook pre-push)
     Ag->>GH: Abre o PR com "Closes #N" e as evidências
     GH->>CI: Quality gate (lint, unit, build, e2e…)
     GH->>V: Build de preview
@@ -27,7 +27,7 @@ sequenceDiagram
 ## Etapas
 
 1. **Issue.** Cada fase de trabalho é uma issue, com contexto, checklist de tarefas e critérios de aceite. Uma issue corresponde a um PR.
-2. **Implementação.** O agente trabalha numa branch própria, com TDD: escreve o teste que reproduz o problema, vê o teste falhar, corrige, vê passar. Antes de qualquer `push`, o hook `.githooks/pre-push` roda `npm run verify` (o mesmo gate do CI).
+2. **Implementação.** O agente trabalha numa branch própria, com TDD: escreve o teste que reproduz o problema, vê o teste falhar, corrige, vê passar. Antes de qualquer `push`, o hook `.githooks/pre-push` roda lint, unit e build; quando a mudança afeta a tela, o agente roda também `npm run verify` (E2E e visual), que o CI exige de qualquer forma.
 3. **Pull request.** O PR cita `Closes #N` e traz as evidências: testes novos, antes e depois de métricas, screenshots quando houver mudança visual aprovada.
 4. **CI.** O workflow `Quality gate` roda os gates. Os jobs `lint`, `unit`, `build`, `e2e` e `visual` são checks obrigatórios da `main`: sem eles verdes, o merge fica bloqueado.
 5. **Preview.** A Vercel publica cada PR numa URL própria. O dono do repositório confere o funcional ali.
